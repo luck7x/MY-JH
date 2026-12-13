@@ -861,11 +861,7 @@ export async function generateCombinedNodeList(
             }
 
             let validNodes = fallbackParsedObjects.map((node) => node.url);
-            {
-                const cntL = (arr) => arr.filter((u) => String(u).includes('-L') && String(u).includes('483777')).length;
-                const cntAny = (arr) => arr.filter((u) => String(u).includes('483777')).length;
-                console.log('[diag-sub] ' + (sub.name || sub.id) + ' parsed=' + parsedObjects.length + ' valid=' + validNodes.length + ' paperAny=' + cntAny(validNodes) + ' paperL=' + cntL(validNodes));
-            }
+
 
             // [截断检测基线] 骤降保护必须基于"过滤前"的上游真实节点数：
             // 用户配置的 include/exclude 过滤与算子链造成的缩减是预期行为，
@@ -917,10 +913,7 @@ export async function generateCombinedNodeList(
                 await writeSubscriptionNodeCache(storage, sub, realNodes);
             }
 
-            {
-                const cntAny = (arr) => arr.filter((u) => String(u).includes('483777')).length;
-                console.log('[diag-sub-after] ' + (sub.name || sub.id) + ' valid=' + validNodes.length + ' real=' + realNodes.length + ' paperAny=' + cntAny(validNodes));
-            }
+
             if (realNodes.length > 0) {
                 upstreamSuccessCount++;
                 const userInfo = parseSubscriptionUserInfoHeader(
@@ -965,10 +958,7 @@ export async function generateCombinedNodeList(
 
     // 去重，保留原始顺序中的第一次出现（保留首部国旗供算子链准确识别地区，阶段 3 再按 shouldKeepEmoji 统一处理）
     let currentLines = [...new Set(rawCombinedLines)];
-    {
-      const cnt = (arr) => arr.filter((l) => String(l).includes('483777')).length;
-      console.log('[diag-dedup] raw=' + rawCombinedLines.length + ' uniq=' + currentLines.length + ' paperRaw=' + cnt(rawCombinedLines) + ' paperUniq=' + cnt(currentLines));
-    }
+
 
     // --- 阶段 2: 核心转换引擎 (Logic Transformation Engine) ---
     // 优先级: 订阅组 Operator Chain > 全局默认 Operator Chain > 旧版 Node Pipeline (桥接模式)
@@ -1013,25 +1003,19 @@ export async function generateCombinedNodeList(
     // --- 阶段 3: 后置格式化与增强 (Post-Formatting & Enhancement) ---
 
     // 3.1 最终智能化补齐/移除 (Flag Emoji) —— 在算子链之后、YAML 起始字符净化之前统一处理
-    const __cntL = (arr) => arr.filter((l) => String(l).includes('纸飞机-L') || String(l).includes('%E7%BA%B8%E9%A3%9E%E6%9C%BA-L')).length;
-    console.log('[diag-stage3-in] lines=' + currentLines.length + ' nonEmpty=' + currentLines.filter(Boolean).length + ' L=' + __cntL(currentLines) + ' keepEmoji=' + shouldKeepEmoji);
+
     const emojiLines = shouldKeepEmoji
         ? currentLines.map((line) => addFlagEmoji(line))
         : currentLines.map((line) => removeFlagEmoji(line));
-    console.log('[diag-stage3-emoji] lines=' + emojiLines.length + ' nonEmpty=' + emojiLines.filter(Boolean).length + ' L=' + __cntL(emojiLines));
+
 
     // 3.2 YAML 兼容性净化
     const finalLines = emojiLines.map((line) => sanitizeNodeForYaml(line));
-    console.log('[diag-stage3-final] lines=' + finalLines.length + ' nonEmpty=' + finalLines.filter(Boolean).length + ' L=' + __cntL(finalLines));
+
 
     // --- 阶段 4: 结果拼装与返回 ---
     const finalNodeList = finalLines.join('\n');
-    {
-      const paperLines = finalLines.filter((l) => String(l).includes('483777')).length;
-      const fLines = finalLines.filter((l) => String(l).includes('纸飞机-F') || String(l).includes('%E7%BA%B8%E9%A3%9E%E6%9C%BA-F')).length;
-      const lLines = finalLines.filter((l) => String(l).includes('纸飞机-L') || String(l).includes('%E7%BA%B8%E9%A3%9E%E6%9C%BA-L')).length;
-      console.log('[diag-final] lines=' + finalLines.length + ' paperLines=' + paperLines + ' F=' + fLines + ' L=' + lLines);
-    }
+
     let result =
         finalNodeList.length > 0
             ? finalNodeList.endsWith('\n')
