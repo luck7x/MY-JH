@@ -55,6 +55,7 @@ export function toExternalSubscription(item) {
         proxy: item.proxy || item.fetchProxy || '',
         nodeCount: Number(item.nodeCount) || 0,
         userInfo: item.userInfo || null,
+        excludeTraffic: item.excludeTraffic === true,
         lastError: item.lastError || '',
         lastUpdate: item.lastUpdate || null,
         sortIndex: Number(item.sortIndex) || 0,
@@ -88,6 +89,7 @@ export function toExternalProfile(profile) {
         enabled: profile.enabled !== false,
         isPublic: profile.isPublic === true,
         customId: profile.customId || '',
+        expiresAt: profile.expiresAt || null,
         subscriptionIds: Array.isArray(profile.subscriptions)
             ? profile.subscriptions
                   .map((item) => (typeof item === 'object' ? item?.id : item))

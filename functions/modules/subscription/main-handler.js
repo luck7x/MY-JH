@@ -1155,15 +1155,18 @@ export async function handleMisubRequest(context) {
             (sub) => sub?.enabled && typeof sub?.url === 'string' && !sub.url.startsWith('http')
         ).length;
 
-    const { combinedNodeList, cacheHeaders } = await resolveNodeListWithCache({
-        storageAdapter,
-        cacheKey,
-        forceRefresh,
-        refreshNodes,
-        context,
-        targetMisubsCount: targetMisubs.length,
-        expectedNodeCount: expectedRemoteNodeCount,
-    });
+    // Expired profiles never read, serve or refresh the previous aggregate cache.
+    const { combinedNodeList, cacheHeaders } = isProfileExpired
+        ? { combinedNodeList: DEFAULT_EXPIRED_NODE + '\n', cacheHeaders: {} }
+        : await resolveNodeListWithCache({
+              storageAdapter,
+              cacheKey,
+              forceRefresh,
+              refreshNodes,
+              context,
+              targetMisubsCount: targetMisubs.length,
+              expectedNodeCount: expectedRemoteNodeCount,
+          });
 
     console.log(`[MiSub Nodes] Count/Length: ${combinedNodeList ? combinedNodeList.length : 0}`);
 
