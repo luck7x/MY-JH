@@ -861,6 +861,11 @@ export async function generateCombinedNodeList(
             }
 
             let validNodes = fallbackParsedObjects.map((node) => node.url);
+            {
+                const cntL = (arr) => arr.filter((u) => String(u).includes('-L') && String(u).includes('483777')).length;
+                const cntAny = (arr) => arr.filter((u) => String(u).includes('483777')).length;
+                console.log('[diag-sub] ' + (sub.name || sub.id) + ' parsed=' + parsedObjects.length + ' valid=' + validNodes.length + ' paperAny=' + cntAny(validNodes) + ' paperL=' + cntL(validNodes));
+            }
 
             // [截断检测基线] 骤降保护必须基于"过滤前"的上游真实节点数：
             // 用户配置的 include/exclude 过滤与算子链造成的缩减是预期行为，
@@ -912,6 +917,10 @@ export async function generateCombinedNodeList(
                 await writeSubscriptionNodeCache(storage, sub, realNodes);
             }
 
+            {
+                const cntAny = (arr) => arr.filter((u) => String(u).includes('483777')).length;
+                console.log('[diag-sub-after] ' + (sub.name || sub.id) + ' valid=' + validNodes.length + ' real=' + realNodes.length + ' paperAny=' + cntAny(validNodes));
+            }
             if (realNodes.length > 0) {
                 upstreamSuccessCount++;
                 const userInfo = parseSubscriptionUserInfoHeader(
