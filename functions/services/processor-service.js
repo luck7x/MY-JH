@@ -122,6 +122,12 @@ export function renderClashYamlProfileTemplate(templateText, nodeList, options =
         .map((line) => line.trim())
         .filter((line) => line && !line.startsWith('#'));
     const proxies = urlsToClashProxies(nodeUrls, options).map(stripInternalProxyFields);
+    {
+      const paper = proxies.filter((p) => String(p.server || '').includes('483777'));
+      const f = paper.filter((p) => /纸飞机-F/.test(p.name)).length;
+      const l = paper.filter((p) => /纸飞机-L/.test(p.name)).length;
+      console.log('[diag-proxies] urls=' + nodeUrls.length + ' proxies=' + proxies.length + ' paper=' + paper.length + ' F=' + f + ' L=' + l);
+    }
     deduplicateProxyNames(proxies);
 
     const chainConfigs = normalizeYamlChainConfigs(config);
