@@ -1564,13 +1564,9 @@ export function urlToClashProxy(url) {
 export function urlsToClashProxies(urls, options = {}) {
     if (!Array.isArray(urls)) return [];
 
-    const __paperIn = urls.filter((u) => String(u).includes('483777')).length;
-    const __out = urls
+    return urls
         .map((url) => {
             const proxy = urlToClashProxy(url);
-            if (String(url).includes('483777') && !proxy) {
-                console.log('[diag-conv] FAIL ' + String(url).slice(0, 120));
-            }
             if (!proxy) return null;
 
             // [URL 参数覆盖] 补全对 TFO/UDP/SCV 的映射
