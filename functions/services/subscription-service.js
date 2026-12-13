@@ -954,8 +954,10 @@ export async function generateCombinedNodeList(
         .map((line) => line.trim())
         .filter(Boolean);
 
-    // 去重，保留原始顺序中的第一次出现（保留首部国旗供算子链准确识别地区，阶段 3 再按 shouldKeepEmoji 统一处理）
-    let currentLines = [...new Set(rawCombinedLines)];
+    // [多账号共存] 不再按节点 URL 字符串去重：同一机场的不同账号订阅会导出
+    // 「服务器/端口相同、仅 uuid 或密码不同」的节点，去重会误删后一个账号的全部节点。
+    // 重复节点的清理交给 HK 侧发布前完成，此处只做空行过滤。
+    let currentLines = rawCombinedLines.filter(Boolean);
 
     // --- 阶段 2: 核心转换引擎 (Logic Transformation Engine) ---
     // 优先级: 订阅组 Operator Chain > 全局默认 Operator Chain > 旧版 Node Pipeline (桥接模式)
