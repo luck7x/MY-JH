@@ -171,7 +171,7 @@ describe('Profile Nesting - Backend Node Aggregation and Loop Breaker', () => {
         expect(result.nodes.length).toBe(2);
     });
 
-    it('skips manualNodePrefix for nodes coming from subProfiles in generateCombinedNodeList', async () => {
+    it('labels direct manual nodes and leaves subProfile nodes unlabeled', async () => {
         const misubs = [
             {
                 name: 'Direct Manual Node',
@@ -200,12 +200,19 @@ describe('Profile Nesting - Backend Node Aggregation and Loop Breaker', () => {
         );
 
         const decoded = decodeURIComponent(combined);
-        // Direct manual node should get prefix
-        expect(decoded).toContain('自定义前缀:');
-        expect(decoded).toContain('Direct Manual Node');
-        // SubProfile node should NOT get prefixed as manual node
-        expect(decoded).toContain('SubProfile Clean Node');
-        expect(decoded).not.toMatch(/自定义前缀:[^\n]*SubProfile Clean Node/);
+        const lines = decoded.split('\n');
+        const directLine = lines.find((line) => line.includes('Direct Manual Node'));
+        const subProfileLine = lines.find((line) => line.includes('SubProfile Clean Node'));
+        // Real manual records carry the bracketed manual label exactly once (a region flag
+        // may precede it). manualNodePrefix is currently not consumed, so it is not asserted.
+        expect(directLine).toBeDefined();
+        expect(directLine).toContain('[\u624b\u52a8] Direct Manual Node');
+        expect(directLine.split('[\u624b\u52a8]')).toHaveLength(2);
+        expect(directLine).not.toContain(' - Direct Manual Node');
+        // subProfile records pass through without the manual label or legacy prefix shape.
+        expect(subProfileLine).toBeDefined();
+        expect(subProfileLine).not.toContain('[\u624b\u52a8]');
+        expect(subProfileLine).not.toContain(' - SubProfile Clean Node');
     });
 });
 

@@ -438,7 +438,10 @@ describe('protocol conversion fixtures', () => {
                     'remote-dns-resolve': true,
                     udp: true,
                     'public-key': 'public-key-value',
-                    ip: ['172.16.0.2/32', '2606:4700:110:abcd::2/128'],
+                    // Mihomo requires a scalar ip (IPv4 CIDR) plus a separate ipv6; an array
+                    // or comma-joined ip breaks netip.ParsePrefix. Both addresses must survive.
+                    ip: '172.16.0.2/32',
+                    ipv6: '2606:4700:110:abcd::2/128',
                     'allowed-ips': ['0.0.0.0/0', '::/0'],
                     reserved: [1, 2, 3],
                     mtu: 1280,

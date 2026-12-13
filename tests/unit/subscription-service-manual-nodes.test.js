@@ -49,7 +49,19 @@ describe('subscription-service 手动节点健壮性', () => {
 
         expect(typeof result).toBe('string');
         expect(result).toContain('trojan://pass@example.com:443#');
-        expect(result).toContain(encodeURIComponent('手动节点 - 正常节点'));
+        // Manual nodes use the bracketed manual label (a region flag may precede it);
+        // the legacy "manualNodePrefix - name" shape must not come back.
+        const decodedLines = result.split('\n').map((line) => {
+            try {
+                return decodeURIComponent(line);
+            } catch {
+                return line;
+            }
+        });
+        const okLine = decodedLines.find((line) => line.includes('\u6b63\u5e38\u8282\u70b9'));
+        expect(okLine).toBeDefined();
+        expect(okLine).toContain('[\u624b\u52a8] \u6b63\u5e38\u8282\u70b9');
+        expect(okLine).not.toContain('\u624b\u52a8\u8282\u70b9 - ');
     });
 
     it('使用 Fetch Proxy 时应通过 ua 参数把有效 UA 传给代理', async () => {
@@ -159,10 +171,12 @@ describe('subscription-service 手动节点健壮性', () => {
     });
 
     it('Clash HTTP proxy URLs parse as supported proxy schemes', () => {
-        expect(parseNodeList('proxies:\n  - name: office-http\n    type: http\n    server: 192.0.2.10\n    port: 8080\n    username: alice\n    password: secret\n'))
-            .toHaveLength(1);
+        expect(
+            parseNodeList(
+                'proxies:\n  - name: office-http\n    type: http\n    server: 192.0.2.10\n    port: 8080\n    username: alice\n    password: secret\n'
+            )
+        ).toHaveLength(1);
     });
-
 
     it('HTTP 订阅源返回 SSR 节点时，添加订阅名前缀和国旗后仍应保持可解析', async () => {
         const ssrUrl = convertClashProxyToUrl({
