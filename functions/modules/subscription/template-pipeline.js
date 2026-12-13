@@ -32,7 +32,19 @@ export function renderClashFromIniTemplate(templateText, options = {}) {
     const proxies = Array.isArray(options.proxies)
         ? options.proxies
         : urlsToClashProxies(proxyUrls, options);
+    {
+        const paper = proxies.filter((p) => String(p.server || '').includes('483777'));
+        const f = paper.filter((p) => /纸飞机-F/.test(p.name)).length;
+        const l = paper.filter((p) => /纸飞机-L/.test(p.name)).length;
+        console.log('[diag-tpl] urls=' + proxyUrls.length + ' proxies=' + proxies.length + ' paper=' + paper.length + ' F=' + f + ' L=' + l);
+    }
     deduplicateNames(proxies);
+    {
+        const paper = proxies.filter((p) => String(p.server || '').includes('483777'));
+        const f = paper.filter((p) => /纸飞机-F/.test(p.name)).length;
+        const l = paper.filter((p) => /纸飞机-L/.test(p.name)).length;
+        console.log('[diag-tpl-names] proxies=' + proxies.length + ' paper=' + paper.length + ' F=' + f + ' L=' + l);
+    }
 
     let model = parseIniTemplate(templateText, {
         ...options,
