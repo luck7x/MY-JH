@@ -1013,6 +1013,10 @@ export async function generateCombinedNodeList(
 
     // --- 阶段 4: 结果拼装与返回 ---
     const finalNodeList = finalLines.join('\n');
+    {
+      const cnt = (s) => (s.match(/483777/g) || []).length;
+      console.log('[diag-final] lines=' + finalLines.length + ' paper=' + cnt(finalNodeList));
+    }
     let result =
         finalNodeList.length > 0
             ? finalNodeList.endsWith('\n')
