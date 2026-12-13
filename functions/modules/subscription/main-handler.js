@@ -192,9 +192,15 @@ function buildUserInfoHeaderFromSubscriptions(context, subscriptions, profileExp
                   : 0,
     };
 
-    return safeUserInfo.total > 0
-        ? `upload=${safeUserInfo.upload}; download=${safeUserInfo.download}; total=${safeUserInfo.total}; expire=${safeUserInfo.expire}`
-        : null;
+    // [流量隐藏] total=0（订阅设 excludeTraffic 或源无流量数据）时仍输出 expire，
+    // 让客户端只显示到期日期、不显示流量条
+    if (safeUserInfo.total > 0) {
+        return `upload=${safeUserInfo.upload}; download=${safeUserInfo.download}; total=${safeUserInfo.total}; expire=${safeUserInfo.expire}`;
+    }
+    if (safeUserInfo.expire > 0) {
+        return `upload=0; download=0; total=0; expire=${safeUserInfo.expire}`;
+    }
+    return null;
 }
 
 function resolveNotificationExpireDate(profileExpiresAt, mergedExpireTimestamp = 0) {
