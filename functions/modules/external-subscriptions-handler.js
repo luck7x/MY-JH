@@ -343,6 +343,12 @@ export async function handleExternalSubscriptionsRequest(request, env, selector 
                       fetchProxy: String(payload.proxy || '').trim(),
                   }
                 : {}),
+            ...(payload.excludeTraffic !== undefined
+                ? { excludeTraffic: payload.excludeTraffic === true }
+                : {}),
+            ...(payload.userInfo !== undefined && payload.userInfo && typeof payload.userInfo === 'object'
+                ? { userInfo: { ...(current.userInfo || {}), ...payload.userInfo } }
+                : {}),
             ...(payload.sortIndex !== undefined
                 ? { sortIndex: Number(payload.sortIndex) || 0 }
                 : {}),
