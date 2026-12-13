@@ -956,6 +956,10 @@ export async function generateCombinedNodeList(
 
     // 去重，保留原始顺序中的第一次出现（保留首部国旗供算子链准确识别地区，阶段 3 再按 shouldKeepEmoji 统一处理）
     let currentLines = [...new Set(rawCombinedLines)];
+    {
+      const cnt = (arr) => arr.filter((l) => String(l).includes('483777')).length;
+      console.log('[diag-dedup] raw=' + rawCombinedLines.length + ' uniq=' + currentLines.length + ' paperRaw=' + cnt(rawCombinedLines) + ' paperUniq=' + cnt(currentLines));
+    }
 
     // --- 阶段 2: 核心转换引擎 (Logic Transformation Engine) ---
     // 优先级: 订阅组 Operator Chain > 全局默认 Operator Chain > 旧版 Node Pipeline (桥接模式)
