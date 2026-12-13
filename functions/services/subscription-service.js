@@ -1013,12 +1013,16 @@ export async function generateCombinedNodeList(
     // --- 阶段 3: 后置格式化与增强 (Post-Formatting & Enhancement) ---
 
     // 3.1 最终智能化补齐/移除 (Flag Emoji) —— 在算子链之后、YAML 起始字符净化之前统一处理
+    const __cntL = (arr) => arr.filter((l) => String(l).includes('纸飞机-L') || String(l).includes('%E7%BA%B8%E9%A3%9E%E6%9C%BA-L')).length;
+    console.log('[diag-stage3-in] lines=' + currentLines.length + ' nonEmpty=' + currentLines.filter(Boolean).length + ' L=' + __cntL(currentLines) + ' keepEmoji=' + shouldKeepEmoji);
     const emojiLines = shouldKeepEmoji
         ? currentLines.map((line) => addFlagEmoji(line))
         : currentLines.map((line) => removeFlagEmoji(line));
+    console.log('[diag-stage3-emoji] lines=' + emojiLines.length + ' nonEmpty=' + emojiLines.filter(Boolean).length + ' L=' + __cntL(emojiLines));
 
     // 3.2 YAML 兼容性净化
     const finalLines = emojiLines.map((line) => sanitizeNodeForYaml(line));
+    console.log('[diag-stage3-final] lines=' + finalLines.length + ' nonEmpty=' + finalLines.filter(Boolean).length + ' L=' + __cntL(finalLines));
 
     // --- 阶段 4: 结果拼装与返回 ---
     const finalNodeList = finalLines.join('\n');
