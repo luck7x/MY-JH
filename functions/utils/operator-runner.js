@@ -309,7 +309,13 @@ export async function runOperatorChain(nodeUrls, operators, context = {}) {
                     // [链式落地节点保护] 动态住宅/链式节点以名称为唯一键，绝不误去重
                     const isLanding = r.name && (r.name.includes('🔗 落地') || r.name.includes('链式落地'));
                     const hostPort = `${r.server}:${r.port}`;
-                    const key = isLanding ? `landing|${r.name}` : (includeProtocol ? `${r.protocol}|${hostPort}` : hostPort);
+                    // [多账号共存] 去重键必须包含凭据（uuid/密码等），否则同一机场的不同账号
+                    // （server+port 相同、仅 uuid 不同）会被误判为重复而整批删除。
+                    // 这里直接使用「去掉 #名称 后的完整 URL」作为键，天然包含 uuid/密码/传输参数。
+                    const baseUrl = String(r.url || '').split('#')[0];
+                    const key = isLanding
+                        ? `landing|${r.name}`
+                        : baseUrl || (includeProtocol ? `${r.protocol}|${hostPort}` : hostPort);
                     if (!seenNodes.has(key)) {
                         seenNodes.set(key, r);
                     } else {
