@@ -346,6 +346,12 @@ export async function handleExternalSubscriptionsRequest(request, env, selector 
             ...(payload.excludeTraffic !== undefined
                 ? { excludeTraffic: payload.excludeTraffic === true }
                 : {}),
+            ...(payload.exclude !== undefined
+                ? { exclude: String(payload.exclude || '') }
+                : {}),
+            ...(payload.include !== undefined
+                ? { include: String(payload.include || '') }
+                : {}),
             ...(payload.userInfo !== undefined && payload.userInfo && typeof payload.userInfo === 'object'
                 ? { userInfo: { ...(current.userInfo || {}), ...payload.userInfo } }
                 : {}),
