@@ -24,6 +24,7 @@ function deduplicateNames(proxies) {
 }
 
 export function renderClashFromIniTemplate(templateText, options = {}) {
+    console.log('[diag-entry] renderClashFromIniTemplate nodeListLen=' + (typeof options.nodeList === 'string' ? options.nodeList.length : -1));
     const nodeList = typeof options.nodeList === 'string' ? options.nodeList : '';
     const proxyUrls = nodeList
         .split('\n')
