@@ -255,6 +255,9 @@ export async function handleExternalProfilesRequest(
             ...(payload.sortIndex !== undefined
                 ? { sortIndex: Number(payload.sortIndex) || 0 }
                 : {}),
+            ...(payload.expiresAt !== undefined
+                ? { expiresAt: payload.expiresAt ? String(payload.expiresAt) : '' }
+                : {}),
             ...(subscriptionIds !== undefined ? { subscriptions: subscriptionIds } : {}),
             ...(manualNodeIds !== undefined ? { manualNodes: manualNodeIds } : {}),
             updatedAt: nowIso(),
