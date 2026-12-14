@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { extractNodeRegion, getRegionEmoji } from '../../functions/modules/utils/geo-utils.js';
+import {
+    extractNodeRegion,
+    getRegionEmoji,
+    parseNodeInfo,
+} from '../../functions/modules/utils/geo-utils.js';
 import { addFlagEmoji } from '../../functions/utils/node-utils.js';
 
 function ss(name) {
@@ -9,6 +13,88 @@ function ss(name) {
 function flagName(link) {
     return decodeURIComponent(link.split('#').pop());
 }
+
+describe('parseNodeInfo Taiwan region detection', () => {
+    it('VLESS with TW flag: region Taiwan, display CN', () => {
+        const url =
+            'vless://00000000-0000-4000-8000-000000000001@example.com:443?encryption=none&security=tls#' +
+            encodeURIComponent('🇹🇼 Node-01');
+        const info = parseNodeInfo(url);
+        expect(info.region).toBe('台湾');
+        expect(info.name).toBe('🇨🇳 Node-01');
+        expect(info.protocol).toBe('vless');
+    });
+
+    it('VMess config.ps with TW flag: region Taiwan, display TW (protocol replaces name)', () => {
+        const config = {
+            v: '2',
+            ps: '🇹🇼 VMess-01',
+            add: 'example.com',
+            port: '443',
+            id: '00000000-0000-4000-8000-000000000001',
+            aid: '0',
+            net: 'tcp',
+            type: 'none',
+            tls: 'tls',
+        };
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(config))));
+        const url = 'vmess://' + b64;
+        const info = parseNodeInfo(url);
+        expect(info.region).toBe('台湾');
+        expect(info.name).toBe('🇹🇼 VMess-01');
+        expect(info.protocol).toBe('vmess');
+    });
+
+    it('SSR remarks with TW flag: region Taiwan, display TW (protocol replaces name)', () => {
+        const remarksB64 = btoa(unescape(encodeURIComponent('🇹🇼 SSR-01')));
+        const payload = 'example.com:443:origin:aes-256-cfb:plain:cGFzcw/?remarks=' + remarksB64;
+        const ssrB64 = btoa(unescape(encodeURIComponent(payload)));
+        const url = 'ssr://' + ssrB64;
+        const info = parseNodeInfo(url);
+        expect(info.region).toBe('台湾');
+        expect(info.name).toBe('🇹🇼 SSR-01');
+        expect(info.protocol).toBe('ssr');
+    });
+
+    it('VMess with JP flag: region Japan, not Other', () => {
+        const config = {
+            v: '2',
+            ps: '🇯🇵 Tokyo-01',
+            add: 'example.com',
+            port: '443',
+            id: '00000000-0000-4000-8000-000000000001',
+            aid: '0',
+            net: 'tcp',
+        };
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(config))));
+        const info = parseNodeInfo('vmess://' + b64);
+        expect(info.region).toBe('日本');
+        expect(info.name).toBe('🇯🇵 Tokyo-01');
+    });
+
+    it('SSR with HK flag: region HK, not Other', () => {
+        const remarksB64 = btoa(unescape(encodeURIComponent('🇭🇰 HK-01')));
+        const payload = 'example.com:443:origin:aes-256-cfb:plain:cGFzcw/?remarks=' + remarksB64;
+        const ssrB64 = btoa(unescape(encodeURIComponent(payload)));
+        const info = parseNodeInfo('ssr://' + ssrB64);
+        expect(info.region).toBe('香港');
+        expect(info.name).toBe('🇭🇰 HK-01');
+    });
+
+    it('HK flag wins over Canada text', () => {
+        const url = 'vless://u@h:443#' + encodeURIComponent('🇭🇰 Canada-01');
+        const info = parseNodeInfo(url);
+        expect(info.region).toBe('香港');
+        expect(info.name).toBe('🇭🇰 Canada-01');
+    });
+
+    it('CN flag with explicit Taiwan text: region Taiwan', () => {
+        const url = 'trojan://pass@h:443#' + encodeURIComponent('🇨🇳 [TEST] 台湾-01');
+        const info = parseNodeInfo(url);
+        expect(info.region).toBe('台湾');
+        expect(info.name).toBe('🇨🇳 [TEST] 台湾-01');
+    });
+});
 
 describe('region flags', () => {
     it('识别澳门和朝鲜，台湾继续用中国国旗', () => {

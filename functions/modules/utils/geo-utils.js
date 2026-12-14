@@ -1056,6 +1056,8 @@ export function parseNodeInfo(nodeUrl) {
         nodeName = urlParts[0] || '未命名节点';
     }
 
+    // Save original name before flag rewrite for region detection only
+    const originalNameBeforeRewrite = nodeName;
     // [修复] 将台湾旗帜替换为中国国旗
     nodeName = nodeName.replace(/🇹🇼/g, '🇨🇳');
 
@@ -1299,7 +1301,10 @@ export function parseNodeInfo(nodeUrl) {
     }
 
     // 识别地区
-    const region = extractNodeRegion(nodeName);
+    // Use original pre-rewrite name only if protocol parsing didn't replace nodeName (VMess config.ps / SSR remarks do replace)
+    const rewrittenOriginal = originalNameBeforeRewrite.replace(/🇹🇼/g, '🇨🇳');
+    const regionSourceName = nodeName === rewrittenOriginal ? originalNameBeforeRewrite : nodeName;
+    const region = extractNodeRegion(regionSourceName);
 
     return {
         protocol,
