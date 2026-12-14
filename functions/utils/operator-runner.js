@@ -8,6 +8,36 @@ import { extractNodeRegion, getRegionEmoji } from '../modules/utils/geo-utils.js
 import { matchesDslCondition, renderDslTemplate } from './expression-dsl.js';
 
 /**
+ * 去重键规范化：仅当查询键语义唯一时按解码后的键稳定排序原始段。
+ * 不解析/重编码 URL，原始字节（含凭据与参数值）原样保留；
+ * 空键、畸形编码或重复键（含 a/%61、+/空格别名）时返回原始 URL。
+ */
+function canonicalizeQueryIfSafe(url) {
+    const qIndex = url.indexOf('?');
+    if (qIndex === -1) return url;
+    // 首个 ? 之后仍有 @：? 可能位于原始 userinfo/密码内，保守回退，绝不移动凭据字节
+    if (url.lastIndexOf('@') > qIndex) return url;
+    const segments = url.slice(qIndex + 1).split('&');
+    const decodedKeys = new Set();
+    const entries = [];
+    for (const segment of segments) {
+        const rawKey = segment.split('=')[0];
+        if (!rawKey) return url;
+        let decodedKey;
+        try {
+            decodedKey = decodeURIComponent(rawKey.replace(/\+/g, ' '));
+        } catch {
+            return url;
+        }
+        if (decodedKeys.has(decodedKey)) return url;
+        decodedKeys.add(decodedKey);
+        entries.push({ decodedKey, segment });
+    }
+    entries.sort((a, b) => (a.decodedKey < b.decodedKey ? -1 : a.decodedKey > b.decodedKey ? 1 : 0));
+    return `${url.slice(0, qIndex + 1)}${entries.map((e) => e.segment).join('&')}`;
+}
+
+/**
  * 辅助函数：将规则模式规范化为正则表达式数组
  */
 function normalizeRules(rules) {
@@ -313,9 +343,12 @@ export async function runOperatorChain(nodeUrls, operators, context = {}) {
                     // （server+port 相同、仅 uuid 不同）会被误判为重复而整批删除。
                     // 这里直接使用「去掉 #名称 后的完整 URL」作为键，天然包含 uuid/密码/传输参数。
                     const baseUrl = String(r.url || '').split('#')[0];
+                    // [查询参数规范化] 仅当查询键语义唯一时稳定排序原始段以消除顺序差异；
+                    // 保留原始凭据字节、重复键/畸形编码/空键时回退到原始 URL。
+                    const canonicalUrl = canonicalizeQueryIfSafe(baseUrl);
                     const key = isLanding
                         ? `landing|${r.name}`
-                        : baseUrl || (includeProtocol ? `${r.protocol}|${hostPort}` : hostPort);
+                        : canonicalUrl || (includeProtocol ? `${r.protocol}|${hostPort}` : hostPort);
                     if (!seenNodes.has(key)) {
                         seenNodes.set(key, r);
                     } else {
